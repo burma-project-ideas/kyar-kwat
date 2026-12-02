@@ -87,6 +87,21 @@ try {
   await key('Escape', 'Escape', 27);
   await wait(() => !document.querySelector('#rules-dialog').open);
 
+  // Reach the same capture opportunity in both modes and check the offered destinations.
+  for (const mode of ['Normal', 'Reverse']) {
+    await start(mode, 'local');
+    for (const square of [40, 33, 19, 26, 33]) await click(`[data-index="${square}"]`);
+    await wait(() => document.querySelector('[data-index="19"]').classList.contains('destination'));
+    check(await page.eval(normal => {
+      const notice = document.querySelector('#capture-notice')?.textContent;
+      const quietAvailable = document.querySelector('[data-index="24"]').classList.contains('destination');
+      return quietAvailable === normal && notice?.includes(normal ? 'ရွေးနိုင်ပါတယ်' : 'မဖြစ်မနေ');
+    }, mode === 'Normal'), `${mode} capture notice and legal destinations`);
+    await click(mode === 'Normal' ? '[data-index="24"]' : '[data-index="19"]');
+    await wait(count => document.querySelector('#turn-title').textContent.includes('အဖြူကျား')
+      && document.querySelectorAll('#board .counter.ivory').length === count, mode === 'Normal' ? 12 : 11);
+  }
+
   // Reset in the middle of a real Hard search, then allow its old continuation to finish.
   await start('Normal', 'computer', 'Hard');
   const resetBoard = await page.eval(signature);

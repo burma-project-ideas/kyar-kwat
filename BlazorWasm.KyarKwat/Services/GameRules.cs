@@ -55,7 +55,7 @@ public static class GameRules
     {
         var state = new GameState(board, turn, mode, quiet);
         var empty = state.Count(turn) == 0;
-        var moves = empty ? [] : Generate(board, turn);
+        var moves = empty ? [] : Generate(board, turn, mode);
         if (empty || moves.Count == 0)
             state.Result = new GameResult(mode == GameMode.Reverse ? turn : Other(turn), empty ? ResultReason.NoPieces : ResultReason.NoMoves);
         else if (quiet >= 50)
@@ -65,23 +65,22 @@ public static class GameRules
         return state;
     }
 
-    private static List<Move> Generate(Piece?[] position, Side turn)
+    private static List<Move> Generate(Piece?[] position, Side turn, GameMode mode)
     {
         var board = (Piece?[])position.Clone();
-        var captures = new List<Move>();
+        var moves = new List<Move>();
         var captured = new bool[64];
         var landings = new List<int>();
         var taken = new List<int>();
         for (var from = 0; from < 64; from++)
             if (board[from] is { } piece && piece.Side == turn)
                 CaptureRoutes(from, from, piece);
-        if (captures.Count > 0)
+        if (mode == GameMode.Reverse && moves.Count > 0)
         {
-            var maximum = captures.Max(move => move.Captures.Count);
-            return captures.Where(move => move.Captures.Count == maximum).ToList();
+            var maximum = moves.Max(move => move.Captures.Count);
+            return moves.Where(move => move.Captures.Count == maximum).ToList();
         }
 
-        var quiet = new List<Move>();
         for (var from = 0; from < 64; from++)
         {
             if (board[from] is not { } piece || piece.Side != turn) continue;
@@ -92,13 +91,13 @@ public static class GameRules
                 var c = from % 8 + dc;
                 while (Inside(r, c) && board[r * 8 + c] is null)
                 {
-                    quiet.Add(new Move(from, Array.AsReadOnly(new[] { r * 8 + c }), Array.Empty<int>()));
+                    moves.Add(new Move(from, Array.AsReadOnly(new[] { r * 8 + c }), Array.Empty<int>()));
                     if (!piece.King) break;
                     r += dr; c += dc;
                 }
             }
         }
-        return quiet;
+        return moves;
 
         void CaptureRoutes(int origin, int at, Piece piece)
         {
@@ -129,7 +128,7 @@ public static class GameRules
                 }
             }
             if (!continued && taken.Count > 0)
-                captures.Add(new Move(origin, Array.AsReadOnly(landings.ToArray()), Array.AsReadOnly(taken.ToArray())));
+                moves.Add(new Move(origin, Array.AsReadOnly(landings.ToArray()), Array.AsReadOnly(taken.ToArray())));
         }
     }
 

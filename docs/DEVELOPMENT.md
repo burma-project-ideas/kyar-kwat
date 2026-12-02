@@ -17,7 +17,8 @@ Select a counter and a marked destination. Continue a capture chain with the sam
 ## Rules
 
 - 8×8 board, 12 counters per side, green first. Ordinary counters move and capture diagonally forward.
-- Capturing is compulsory globally. Only complete routes taking the most counters are legal; equal routes remain selectable.
+- In ကျားနိုင်, ordinary moves and all complete capture routes are legal on the same turn.
+- In ကျားကုန်, capturing is compulsory across the board. Only complete routes taking the most counters are legal. Equal maximum routes remain selectable.
 - Complete each capture chain. Captured counters remain blockers until turn end and cannot be captured twice.
 - Promote at turn end on the far row. Flying kings move/capture diagonally in both directions, landing on any empty square beyond one enemy before the next occupied square.
 - **ကျားနိုင်:** a side with no counters or legal moves loses.

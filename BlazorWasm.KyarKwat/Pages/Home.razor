@@ -55,7 +55,12 @@
             <div class="turn-heading"><span class="turn-dot @SideClass(game.Turn)" aria-hidden="true"></span><h2 id="turn-title">@TurnTitle</h2></div>
             <p id="turn-description">@TurnDescription</p>
           </div>
-          @if (MustCapture) { <p class="capture-notice" id="capture-notice">စားနိုင်သောကြောင့် မဖြစ်မနေ စားရပါမည်။ အများဆုံးစားနိုင်သော လမ်းကို ရွေးပါ။</p> }
+          @if (prefix.Count == 0 && HasCapture)
+          {
+            <p class="capture-notice" id="capture-notice">@(game.Mode == GameMode.Reverse
+              ? "စားနိုင်သောကြောင့် မဖြစ်မနေ စားရပါမည်။ အများဆုံးစားနိုင်သော လမ်းကို ရွေးပါ။"
+              : "ခုန်စားမလား၊ ပုံမှန်ရွှေ့မလား ရွေးနိုင်ပါတယ်။")</p>
+          }
           @if (game.Result is not null) { <button class="secondary" id="show-result" @onclick='() => OpenDialogAsync("result")'>ရလဒ်ကြည့်ရန်</button> }
           @if (computerError is not null) { <p role="alert">@computerError</p><button class="secondary" id="retry-ai" @onclick="RunComputerAsync">ထပ်စမ်းရန်</button> }
         </section>
@@ -111,7 +116,12 @@
   <div class="rule-content">
     <section><h3>ကျားနိုင်</h3><p>@Details(GameMode.Normal)</p></section>
     <section><h3>ကျားကုန်</h3><p>@Details(GameMode.Reverse) Feed ဆိုတာ ကိုယ့်ကျားကို ပြိုင်ဘက်စားနိုင်အောင် တရားဝင်ရွှေ့ကွက်နဲ့ ခင်းပေးတာပါ။</p></section>
-    <section><h3>ရွှေ့ခြင်းနဲ့ စားခြင်း</h3><p>တစ်ဖက်စီ ကျား ၁၂ ကောင်နဲ့ စပါတယ်။ ရိုးရိုးကျားက ရှေ့ထောင့်ဖြတ် တစ်ကွက်ရွှေ့ပြီး ရှေ့ဘက်ကို ခုန်စားနိုင်ပါတယ်။ စားနိုင်ရင် မဖြစ်မနေစားပြီး အများဆုံးစားနိုင်တဲ့လမ်းကို ရွေးရပါတယ်။ ဆက်စားနိုင်သေးရင် အဲဒီကျားနဲ့ပဲ ဆက်စားပါ။ စားပြီးသောကျားတွေက အလှည့်အဆုံးမှ ခုံပေါ်က ဖယ်ရှားပါတယ်။</p></section>
+    <section>
+      <h3>ရွှေ့ခြင်းနဲ့ စားခြင်း</h3>
+      <p>တစ်ဖက်စီ ကျား ၁၂ ကောင်နဲ့ စပါတယ်။ ရိုးရိုးကျားက ရှေ့ထောင့်ဖြတ် တစ်ကွက်ရွှေ့ပြီး ရှေ့ဘက်ကို ခုန်စားနိုင်ပါတယ်။</p>
+      <p>ကျားနိုင်မှာ ခုန်စားတာနဲ့ ပုံမှန်ရွှေ့တာကို ရွေးနိုင်ပါတယ်။ စားမယ်ဆိုရင် စားလမ်းတို၊ ရှည် ကြိုက်ရာရွေးနိုင်ပါတယ်။ ကျားကုန်မှာ စားနိုင်ရင် အများဆုံးစားနိုင်တဲ့လမ်းကို မဖြစ်မနေ ရွေးရပါတယ်။</p>
+      <p>ဆက်စားနိုင်သေးရင် အဲဒီကျားနဲ့ပဲ ဆက်စားပါ။ စားပြီးသောကျားတွေကို အလှည့်အဆုံးမှ ခုံပေါ်က ဖယ်ရှားပါတယ်။</p>
+    </section>
     <section><h3>ကင်းနဲ့ သရေ</h3><p>အလှည့်အဆုံးမှာ တစ်ဖက်အစွန်ရောက်တဲ့ကျားက ကင်းဖြစ်ပါတယ်။ ကင်းက ရှေ့နောက် ထောင့်ဖြတ်အတိုင်း အဝေးရွှေ့၊ အဝေးစားနိုင်ပါတယ်။ ကျားမစားဘဲ ကင်းသာ တစ်ဖက်စီ ၂၅ ကြိမ်ဆက်တိုက် ရွှေ့ရင် သရေပါ။</p></section>
   </div>
   <button class="primary full-width" @onclick="CloseDialogAsync">နားလည်ပါပြီ</button>

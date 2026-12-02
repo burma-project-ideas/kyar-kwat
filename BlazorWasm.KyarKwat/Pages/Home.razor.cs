@@ -24,7 +24,8 @@ public partial class Home : IAsyncDisposable
     private DotNetObjectReference<Home>? reference;
     private int? CurrentSquare => origin is null ? null : prefix.Count > 0 ? prefix[^1] : origin;
     private bool BoardLocked => thinking || game.Result is not null || computerOpponent && game.Turn == Side.Ivory;
-    private bool MustCapture => game.Result is null && game.LegalMoves.Count > 0 && game.LegalMoves[0].Captures.Count > 0;
+    private bool HasCapture => game.LegalMoves.Any(move => move.Captures.Count > 0);
+    private bool MustCapture => game.Mode == GameMode.Reverse && HasCapture;
     private string TurnTitle => game.Result is not null ? ResultTitle : thinking ? "စက်က စဉ်းစားနေပါတယ်" : PlayerName(game.Turn) + " အလှည့်ပါ";
     private string TurnDescription => game.Result is not null ? ResultDescription : thinking ? $"{level} · ပြိုင်ဘက်ရဲ့ရွှေ့ကွက်ကို စောင့်ပါ။" : prefix.Count > 0 ? "ဒီကျားနဲ့ပဲ ဆက်စားပါ။ ပြထားသောကွက်ကို ရွေးပါ။" : origin is not null ? "ပြထားသောကွက်တစ်ကွက်ကို ရွေးပါ။" : MustCapture ? "စားနိုင်သောကျားတစ်ကောင်ကို ရွေးပါ။" : "ကိုယ့်ကျားတစ်ကောင်ကို ရွေးပါ။";
     private string ResultTitle => game.Result is not { } result ? "" : result.Winner is { } winner ? PlayerName(winner) + " အနိုင်ရပါတယ်။" : "သရေဖြစ်ပါတယ်။";

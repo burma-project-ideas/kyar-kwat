@@ -45,12 +45,23 @@ Check(edge.LegalMoves.Count == 1 && edge.LegalMoves[0].To == 33, "no wraparound 
 var blockedDestination = Normal((40, G, false), (33, G, false), (1, W, false));
 Check(blockedDestination.LegalMoves.All(m => m.From != 40), "friendly piece obstructs move");
 
-var maximum = Normal((40, G, false), (58, G, false), (33, W, false), (19, W, false), (51, W, false));
+var maximum = Position(G, GameMode.Reverse, 0, (40, G, false), (58, G, false), (33, W, false), (19, W, false), (51, W, false));
 Check(maximum.LegalMoves.All(m => m.From == 40 && m.Captures.Count == 2), "maximum is global across pieces");
 Check(maximum.LegalMoves[0].Landings.SequenceEqual(new[] { 26, 12 }), "complete forward chain");
-var branched = Normal((42, G, false), (33, W, false), (17, W, false), (35, W, false));
+var branches = new[] { (42, G, false), (33, W, false), (17, W, false), (35, W, false) };
+var branched = Position(G, GameMode.Reverse, 0, branches);
 Check(branched.LegalMoves.Count == 1 && branched.LegalMoves[0].Landings.SequenceEqual(new[] { 24, 10 }), "shorter capture branch excluded");
-var ties = Normal((42, G, false), (33, W, false), (35, W, false));
+var optional = Normal(branches);
+var shortCapture = optional.LegalMoves.Single(m => m.Captures.SequenceEqual(new[] { 35 }));
+var longCapture = optional.LegalMoves.Single(m => m.Captures.SequenceEqual(new[] { 33, 17 }));
+Check(GameRules.Apply(optional, shortCapture).Count(W) == 2, "normal accepts the shorter complete capture");
+Check(GameRules.Apply(optional, longCapture).Count(W) == 1, "normal accepts the longer complete capture");
+Throws<InvalidOperationException>(() => GameRules.Apply(optional, new Move(42, new[] { 24 }, new[] { 33 })), "normal cannot stop a capture chain early");
+var mixed = Normal((33, G, false), (26, W, false), (1, W, false));
+Check(mixed.LegalMoves.Select(m => m.To).Order().SequenceEqual(new[] { 19, 24 }), "normal offers a jump and a quiet move from the same counter");
+var afterQuiet = GameRules.Apply(mixed, mixed.LegalMoves.Single(m => m.To == 24));
+Check(afterQuiet.Count(W) == 2 && afterQuiet.Board[24]?.Side == G && afterQuiet.Turn == W, "normal can decline a capture by moving normally");
+var ties = Position(G, GameMode.Reverse, 0, (42, G, false), (33, W, false), (35, W, false));
 Check(ties.LegalMoves.Count == 2 && ties.LegalMoves.All(m => m.Captures.Count == 1), "equal maximum branches available");
 var before = maximum.Board.ToArray();
 Throws<InvalidOperationException>(() => GameRules.Apply(maximum, new Move(40, new[] { 26 }, new[] { 33 })), "cannot stop chain early");
@@ -64,22 +75,23 @@ Check(before.SequenceEqual(maximum.Board), "legal application also preserves old
 var king = Normal((35, G, true), (1, W, false));
 Check(king.LegalMoves.Any(m => m.To == 7) && king.LegalMoves.Any(m => m.To == 56), "king flies forward and backward");
 var kingCapture = Normal((42, G, true), (28, W, false), (1, W, false));
-Check(kingCapture.LegalMoves.Select(m => m.To).Order().SequenceEqual(new[] { 7, 14, 21 }), "flying capture landing choices");
+Check(kingCapture.LegalMoves.Where(m => m.Captures.Count > 0).Select(m => m.To).Order().SequenceEqual(new[] { 7, 14, 21 }), "flying capture landing choices");
 var obstruction = Normal((42, G, true), (35, G, false), (28, W, false));
 Check(obstruction.LegalMoves.Where(m => m.From == 42).All(m => !m.Landings.Contains(21)), "king cannot cross own counter");
 var adjacentEnemies = Normal((42, G, true), (35, W, false), (28, W, false));
 Check(adjacentEnemies.LegalMoves.All(m => m.Captures.Count == 0), "king cannot jump two adjacent enemies");
-var capturedBlockers = Normal((35, G, true), (28, W, false), (42, W, false));
+var capturedBlockers = Position(G, GameMode.Reverse, 0, (35, G, true), (28, W, false), (42, W, false));
 Check(capturedBlockers.LegalMoves.All(m => m.Captures.Count == 1), "captured counters block reverse crossing");
 Check(capturedBlockers.LegalMoves.All(m => m.Captures.Distinct().Count() == m.Captures.Count), "no recapture");
-var changingDirection = Normal((49, G, true), (42, W, false), (28, W, false), (12, W, false));
+var changingDirection = Position(G, GameMode.Reverse, 0, (49, G, true), (42, W, false), (28, W, false), (12, W, false));
 Check(changingDirection.LegalMoves.All(m => m.Captures.Count == 3), "king changes direction during chain");
 
 var promotion = Normal((10, G, false), (8, W, false));
 Check(GameRules.Apply(promotion, promotion.LegalMoves.First(m => m.To == 1)).Board[1]?.King == true, "quiet promotion");
 var promotionCapture = Normal((17, G, false), (10, W, false), (12, W, false));
-Check(promotionCapture.LegalMoves.Count == 1 && promotionCapture.LegalMoves[0].Captures.Count == 1, "no mid-chain promotion capture backward");
-Check(GameRules.Apply(promotionCapture, promotionCapture.LegalMoves[0]).Board[3]?.King == true, "promotion at capture turn end");
+var promotionJump = promotionCapture.LegalMoves.Single(m => m.Captures.Count > 0);
+Check(promotionJump.Captures.Count == 1, "no mid-chain promotion capture backward");
+Check(GameRules.Apply(promotionCapture, promotionJump).Board[3]?.King == true, "promotion at capture turn end");
 
 foreach (var mode in Enum.GetValues<GameMode>())
 {
@@ -90,10 +102,11 @@ foreach (var mode in Enum.GetValues<GameMode>())
     var stuckWhite = Position(W, mode, 0, (1, G, false), (56, W, false));
     Check(stuckWhite.Result == new GameResult(mode == GameMode.Reverse ? W : G, ResultReason.NoMoves), $"{mode} ivory blocked outcome");
     var finalCapture = Position(G, mode, 0, (17, G, false), (10, W, false));
-    var end = GameRules.Apply(finalCapture, finalCapture.LegalMoves[0]);
+    var finalJump = finalCapture.LegalMoves.Single(m => m.Captures.Count > 0);
+    var end = GameRules.Apply(finalCapture, finalJump);
     Check(end.Result == new GameResult(mode == GameMode.Reverse ? W : G, ResultReason.NoPieces), $"{mode} final capture winner");
     Check(end.LegalMoves.Count == 0, "finished positions have no playable moves");
-    Throws<InvalidOperationException>(() => GameRules.Apply(end, finalCapture.LegalMoves[0]), "finished game rejects moves");
+    Throws<InvalidOperationException>(() => GameRules.Apply(end, finalJump), "finished game rejects moves");
 }
 
 var at49 = Position(G, GameMode.Normal, 49, (58, G, true), (1, W, true));
