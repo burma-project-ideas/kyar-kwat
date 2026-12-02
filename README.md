@@ -8,8 +8,6 @@
 
 **[ဂိမ်းကို ဖွင့်ကစားရန်](https://kyarkwat.vercel.app/)** · [Mobile screenshot](docs/images/mobile.jpg) · [Development / Verification မှတ်တမ်း](docs/DEVELOPMENT.md)
 
-မျှဝေရန် မူလ URL: **https://kyarkwat.vercel.app/** ။ [Telegram preview စစ်ဆေးမှုမှတ်တမ်း](docs/BRANDING.md#actual-platform-recheck--2026-11-10)
-
 [![Kyar Kwat desktop board, player counts and turn information](docs/images/desktop.jpg)](https://kyarkwat.vercel.app/)
 
 ## ကစားနည်းနှစ်မျိုး
@@ -57,7 +55,7 @@ Game State နဲ့ AI က Browser ထဲမှာပဲ အလုပ်လု�
 | Medium | 3 | 5,000 |
 | Hard | 5 | 25,000 |
 
-ဆက်တိုက်စားခြင်းတစ်ခုလုံးကို အလှည့်တစ်လှည့်အဖြစ် တွက်ပါတယ်။ Level မြင့်တာက ပိုကြိုတွက်ခြင်းဖြစ်ပြီး Expert အဆင့်ဖြစ်ကြောင်း၊ အမြဲနိုင်ကြောင်း အာမခံချက် မဟုတ်ပါဘူး။
+ဆက်တိုက်စားခြင်းတစ်ခုလုံးကို အလှည့်တစ်လှည့်အဖြစ် တွက်ပါတယ်။
 
 ## Project ဖွဲ့စည်းပုံ
 
@@ -94,9 +92,7 @@ dotnet run --project tests/KyarKwat.Checks -c Release
 dotnet publish BlazorWasm.KyarKwat -c Release -o artifacts/publish
 ```
 
-Static Host မှာ `artifacts/publish/wwwroot/` ကို HTTP(S) နဲ့ Serve လုပ်ပါ။ Vercel အတွက် PowerShell 7 နဲ့ `./scripts/Prepare-Vercel.ps1` ကို Run ပြီး Project Link မှန်ကြောင်း စစ်ကာ `vercel deploy --prebuilt --prod` နဲ့ တင်နိုင်ပါတယ်။ လက်ရှိက Manual CLI Deployment ဖြစ်ပြီး Git Push ကနေ Auto-deploy မချိတ်ထားသေးပါဘူး။
-
-C# Assertions **၁၀၀**၊ Browser Assertions **၁,၁၀၀** နဲ့ Touch Assertions **၃၄၂** စစ်ဆေးထားပါတယ်။ Touch Checks က အရွယ်ခြောက်မျိုး၊ Mode နှစ်ခု၊ Capture Chains၊ Replay နဲ့ AI Level သုံးမျိုးကို စစ်ပါတယ်။ တကယ့်ဖုန်းနဲ့ iOS Safari / Screen Reader ကိုတော့ မစမ်းသပ်ရသေးပါဘူး။ [အသေးစိတ်မှတ်တမ်း](docs/DEVELOPMENT.md) မှာ Commands နဲ့ Results ကို ကြည့်နိုင်ပါတယ်။
+Static Host မှာ `artifacts/publish/wwwroot/` ကို HTTP(S) နဲ့ Serve လုပ်ပါ။ [စစ်ဆေးပုံ](docs/DEVELOPMENT.md#checks) နဲ့ [Vercel မှာ တင်ပုံ](docs/DEVELOPMENT.md#vercel-deployment) ကို Development မှတ်တမ်းမှာ ကြည့်နိုင်ပါတယ်။
 
 ## ကိုယ်တိုင် ပြန်ရေးကြည့်ချင်ရင်
 
@@ -104,19 +100,11 @@ Board State → Legal Routes → Apply Turn → Result → Computer Search ဆ�
 
 ## Logo နဲ့ Brand Assets
 
-Logo အသစ်က ဒိုးပြားအဝိုင်းထဲမှာ **ကျားမျက်နှာနဲ့ အစင်းတွေကို Transparent Cutout** အဖြစ် ရေးထားတဲ့ **Tiger + Doe Pyar counter** ပါ။ လက်ရှိ App ရဲ့ Mint Green / Black Palette နဲ့ လိုက်ဖက်ပြီး Light Surface အတွက် အစိမ်းရင့် Variant ပါရှိပါတယ်။
-
-![Tiger + Doe Pyar counter on light and dark surfaces](docs/images/brand-preview.png)
-
 [Transparent SVG Master](BlazorWasm.KyarKwat/wwwroot/branding/logo-master.svg) · [Transparent PNG](BlazorWasm.KyarKwat/wwwroot/branding/logo-dark.png) · [Assets နဲ့ အသုံးပြုပုံ](docs/BRANDING.md)
-
-Favicon 16/32/48၊ Apple Icon 180၊ App Icons 192/512၊ Maskable Icon နဲ့ Social Card 1200×630 တို့ကို Master တစ်ခုတည်းကနေ ထုတ်ထားပါတယ်။ Node 22+ နဲ့ Chrome/Edge ရှိရင် `node scripts/build-brand.mjs` နဲ့ ပြန်ထုတ်နိုင်ပါတယ်။ App က Dark Theme ဖြစ်ပြီး Logo Variant တွေကို Light/Dark Surface နှစ်မျိုးလုံးမှာ စစ်ထားပါတယ်။
 
 ## CI/CD
 
-GitHub Actions ရဲ့ **CI and Vercel** workflow က `main` push၊ pull request နဲ့ manual run တွေမှာ .NET SDK ကို `global.json` အတိုင်း သုံးပြီး game-rule/AI checks နဲ့ WASM publish ကို စစ်ပါတယ်။ ရှိပြီးသား Vercel Git integration က deployment ကို တာဝန်ယူပြီး production publish မတိုင်မီ တူညီတဲ့ game checks ကို run ပါတယ်။ GitHub Actions build ပြီးမှ Vercel build စတာ မဟုတ်ဘဲ နှစ်ခုက သီးခြား run ပါတယ်။
-
-`main` ရဲ့ CI အောင်မြင်ပြီးရင် workflow က live `deployment.json` ထဲက commit SHA ကို GitHub run ရဲ့ SHA နဲ့ တူတဲ့အထိ စောင့်ပြီးမှ live page၊ Blazor runtime နဲ့ Tiger preview image ကို HTTP checks ပြန်လုပ်ပါတယ်။ PR တွေမှာ production smoke check မလုပ်ပါဘူး။ Vercel token secret သီးသန့်ထည့်ဖို့ မလိုပါဘူး။ [Workflow](.github/workflows/ci.yml) · [Actions runs](https://github.com/burma-project-ideas/kyar-kwat/actions)
+GitHub Actions က game-rule/AI checks နဲ့ WASM publish ကို စစ်ပါတယ်။ Vercel က `main` ကို production မှာ deploy လုပ်ပါတယ်။ [Workflow](.github/workflows/ci.yml) · [Actions runs](https://github.com/burma-project-ideas/kyar-kwat/actions)
 
 ## ပံ့ပိုးသူများနှင့် Credits
 
